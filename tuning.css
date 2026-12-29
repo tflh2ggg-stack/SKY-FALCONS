@@ -1,0 +1,205 @@
+/* Keep the prototype self-contained when external font services are unavailable. */
+:root {
+  --display: "Arial Narrow", "Franklin Gothic Medium", sans-serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --body: "Segoe UI", Arial, sans-serif;
+}
+
+html,
+body,
+#app {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+#app {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+#scene3d {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: none;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.contact-readout {
+  position: absolute;
+  top: 202px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #d7ed9b;
+  text-shadow: 0 1px 5px #071116;
+  font: 9px var(--mono);
+  letter-spacing: 1px;
+}
+
+.contact-readout:empty {
+  display: none;
+}
+
+.hangar-3d .aircraft-stage {
+  border-color: transparent;
+  background: transparent;
+}
+
+.hangar-3d .aircraft-stage::after,
+.hangar-3d .stage-aircraft {
+  display: none;
+}
+
+.aircraft-art::before {
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--paint, #aab5bd) 76%, white),
+    color-mix(in srgb, var(--paint, #aab5bd) 58%, #52605e) 42%,
+    color-mix(in srgb, var(--paint, #aab5bd) 74%, #202b2b) 58%,
+    color-mix(in srgb, var(--paint, #aab5bd) 87%, #e0e5df) 72%,
+    color-mix(in srgb, var(--paint, #aab5bd) 66%, #303c3b)
+  );
+}
+
+@media (max-width: 600px) {
+  .flight-control {
+    width: 10.5%;
+  }
+}
+
+.aircraft-art::after {
+  background: linear-gradient(
+    95deg,
+    color-mix(in srgb, var(--paint, #aab5bd) 35%, #202b2b),
+    color-mix(in srgb, var(--paint, #aab5bd) 82%, white) 45%,
+    color-mix(in srgb, var(--paint, #aab5bd) 76%, #56615e) 77%,
+    color-mix(in srgb, var(--paint, #aab5bd) 42%, #202b2b)
+  );
+}
+
+.touch-flight-controls {
+  display: none;
+}
+
+@media (max-width: 700px), (max-height: 520px) and (max-width: 900px) {
+  .touch-flight-controls {
+    position: absolute;
+    z-index: 4;
+    top: 48%;
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+
+  .touch-stick {
+    display: grid;
+    grid-template: repeat(3, 40px) / repeat(3, 40px);
+    gap: 2px;
+    pointer-events: auto;
+    touch-action: none;
+  }
+
+  .touch-direction,
+  .touch-afterburner {
+    border: 1px solid rgba(219, 232, 223, .34);
+    background: rgba(5, 15, 19, .8);
+    color: #e6eee5;
+    font: 14px var(--mono);
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .touch-up { grid-area: 1 / 2; }
+  .touch-left { grid-area: 2 / 1; }
+  .touch-right { grid-area: 2 / 3; }
+  .touch-down { grid-area: 3 / 2; }
+
+  .touch-throttle {
+    display: flex;
+    width: min(132px, 36vw);
+    flex-direction: column;
+    gap: 7px;
+    pointer-events: auto;
+    color: #dce5df;
+    font: 8px var(--mono);
+    letter-spacing: .8px;
+  }
+
+  .touch-throttle label {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .touch-throttle output { color: var(--accent); }
+  .touch-throttle input { width: 100%; accent-color: var(--accent); touch-action: pan-x; }
+
+  .touch-afterburner {
+    min-height: 34px;
+    font-size: 8px;
+  }
+
+  .flight-hud {
+    top: 22%;
+    bottom: auto;
+    align-items: flex-start;
+  }
+
+  .hud-left,
+  .hud-right {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 10px;
+  }
+}
+
+@media (max-height: 720px) and (max-width: 700px) {
+  .touch-flight-controls { top: 45%; }
+  .flight-hud { top: 21%; }
+  .flight-control { min-height: 38px; }
+}
+
+@media (max-height: 520px) and (max-width: 900px) {
+  .touch-flight-controls {
+    top: auto;
+    bottom: max(72px, calc(72px + env(safe-area-inset-bottom)));
+  }
+
+
+
+  .touch-throttle { width: 120px; }
+  .flight-hud {
+    top: 126px;
+    bottom: auto;
+    transform: none;
+    align-items: flex-start;
+  }
+  .hud-left,
+  .hud-right {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px 7px;
+    min-width: 0;
+    padding: 5px;
+  }
+
+  .hud-readout span { font-size: 6px; }
+  .hud-readout>b {
+    margin-top: 2px;
+    font-size: 11px;
+  }
+
+  .hud-readout>b small { font-size: 6px; }
+
+  .hud-right .hud-readout>b { font-size: 9px; }
+
+  .touch-stick {
+    grid-template: repeat(3, 32px) / repeat(3, 32px);
+  }
+
+  .flight-objective { top: 112px; }
+  .flight-controls { bottom: 4px; }
+  .flight-hint { display: none; }
+}

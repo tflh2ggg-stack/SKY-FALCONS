@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#081218">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>SKY FALCONS — Flight Operations</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tuning.css">
+</head>
+<body>
+  <main id="app">
+    <canvas id="world" aria-label="Live flight and hangar scene"></canvas>
+    <canvas id="scene3d" aria-label="Three-dimensional aircraft, cockpit and flight world"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+    <header class="topbar">
+      <a class="brand" href="#" data-screen="menu" aria-label="Sky Falcons home">
+        <span class="brand-mark">SF</span><span>SKY FALCONS<small>FLIGHT OPERATIONS</small></span>
+      </a>
+      <div class="top-status"><span class="live-dot"></span><span id="topStatus">STANDBY</span><span class="top-separator"></span><span id="topClock">LOCAL 00:00</span></div>
+      <button class="icon-button" id="soundToggle" aria-label="Toggle audio" title="Toggle audio">♪ <span id="soundLabel">AUDIO ON</span></button>
+    </header>
+
+    <section class="screen active" id="menuScreen">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="rule"></span> INDEPENDENT FLIGHT SIMULATION</p>
+        <h1>OWN THE<br><em>SKY.</em></h1>
+        <p class="hero-description">A living flight line. A machine built around you.<br>Your next sortie starts here.</p>
+        <div class="hero-actions">
+          <button class="button button-primary" data-action="quick-flight"><span>QUICK FLIGHT</span><b>↗</b></button>
+          <button class="button button-quiet" data-action="campaign">CAMPAIGN <span>→</span></button>
+        </div>
+        <div class="hero-meta"><span>FLIGHT SYSTEMS <b>ONLINE</b></span><span class="meta-divider"></span><span>CALLSIGN <b>FALCON 01</b></span><span class="meta-divider"></span><span>CAREER XP <b id="careerXP">0000</b></span></div>
+      </div>
+      <nav class="main-nav" aria-label="Main menu">
+        <button data-screen="missions"><span>01</span> MISSIONS <b>↗</b></button>
+        <button data-screen="hangar"><span>02</span> AIRCRAFT HANGAR <b>↗</b></button>
+        <button data-screen="settings"><span>03</span> SETTINGS <b>↗</b></button>
+        <button data-screen="controls"><span>04</span> CONTROLS <b>↗</b></button>
+      </nav>
+      <div class="hero-caption"><span>ARABIAN PENINSULA · TRAINING SECTOR 04</span><span>24°42′ N&nbsp; 46°40′ E</span></div>
+    </section>
+
+    <section class="screen panel-screen" id="hangarScreen">
+      <div class="screen-heading">
+        <div><p class="eyebrow"><span class="rule"></span> FLEET MANAGEMENT</p><h2>Aircraft <em>hangar</em></h2></div>
+        <button class="button button-quiet back-button" data-screen="menu">← MAIN MENU</button>
+      </div>
+      <div class="hangar-layout">
+        <div class="aircraft-stage">
+          <div class="stage-label"><span class="live-dot"></span> DISPLAY BAY 01 <span id="aircraftClass">MULTIROLE FIGHTER</span></div>
+          <div class="stage-aircraft"><div class="aircraft-shadow"></div><div class="aircraft-art" id="hangarAircraft" aria-hidden="true">✦</div></div>
+          <div class="stage-footer"><span>DRAG NOT REQUIRED · SELECT A CONFIGURATION</span><span id="hangarIndex">01 / 04</span></div>
+          <div class="aircraft-picker">
+            <button class="arrow-button" id="previousAircraft" aria-label="Previous aircraft">←</button>
+            <div><span class="aircraft-name" id="aircraftName"></span><span class="aircraft-subtitle" id="aircraftSubtitle"></span></div>
+            <button class="arrow-button" id="nextAircraft" aria-label="Next aircraft">→</button>
+          </div>
+        </div>
+        <aside class="hangar-details">
+          <div class="detail-block"><span class="section-label">AIRFRAME PROFILE</span><p id="aircraftDescription"></p></div>
+          <div class="spec-grid" id="aircraftSpecs"></div>
+          <div class="detail-block">
+            <label class="section-label" for="paintColor">CUSTOM LIVERY <span id="paintHex">#AAB5BD</span></label>
+            <div class="paint-row"><input id="paintColor" type="color" value="#aab5bd" aria-label="Aircraft paint color"><input id="paintText" type="text" value="#AAB5BD" maxlength="7" aria-label="Custom hex paint color"><select id="paintFinish" aria-label="Paint finish"><option value="Satin">SATIN</option><option value="Matte">MATTE</option><option value="Gloss">GLOSS</option><option value="Metallic">METALLIC</option></select></div>
+          </div>
+          <div class="detail-block">
+            <label class="section-label" for="loadout">MISSION CONFIGURATION</label>
+            <select id="loadout"></select>
+            <div class="loadout-weight"><span>EST. STORES MASS</span><b id="loadoutWeight">—</b></div>
+          </div>
+          <div class="hangar-actions"><button class="button button-secondary" id="saveAircraft">SAVE CONFIGURATION</button><button class="button button-primary" data-action="launch">FLY THIS AIRCRAFT <b>↗</b></button></div>
+          <p class="save-note" id="saveNote" aria-live="polite">CUSTOM LIVERIES SAVED LOCALLY ON THIS DEVICE</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="screen panel-screen" id="missionsScreen">
+      <div class="screen-heading">
+        <div><p class="eyebrow"><span class="rule"></span> OPERATIONS DESK</p><h2>Select a <em>sortie</em></h2></div>
+        <button class="button button-quiet back-button" data-screen="menu">← MAIN MENU</button>
+      </div>
+      <div class="mission-grid" id="missionGrid"></div>
+      <div class="mission-footer"><span>ALL OPERATIONS ARE FICTIONAL TRAINING SCENARIOS</span><button class="button button-primary" id="briefMission">REVIEW BRIEFING <b>↗</b></button></div>
+    </section>
+
+    <section class="screen panel-screen" id="settingsScreen">
+      <div class="screen-heading">
+        <div><p class="eyebrow"><span class="rule"></span> SYSTEM CONFIGURATION</p><h2>Flight <em>settings</em></h2></div>
+        <button class="button button-quiet back-button" data-screen="menu">← MAIN MENU</button>
+      </div>
+      <div class="settings-grid">
+        <article class="settings-card"><span class="section-label">GRAPHICS & DISPLAY</span>
+          <label>DISPLAY MODE<select data-setting="quality"><option>High</option><option>Medium</option><option>Low</option></select></label>
+          <label>WORLD LIGHTING<select data-setting="time"><option>Sunrise</option><option>Morning</option><option>Midday</option><option>Afternoon</option><option>Sunset</option><option>Evening</option><option>Night</option></select></label>
+          <label>WEATHER<select data-setting="weather"><option>Clear</option><option>Partly cloudy</option><option>Overcast</option><option>Sandstorm</option><option>Rain</option></select></label>
+        </article>
+        <article class="settings-card"><span class="section-label">AUDIO MIXER</span>
+          <label>MASTER VOLUME <input type="range" min="0" max="100" value="65" data-setting="volume"><span class="range-value">65%</span></label>
+          <label>ENGINE VOLUME <input type="range" min="0" max="100" value="80" data-setting="engineVolume"><span class="range-value">80%</span></label>
+          <label>WARNING SYSTEM <select data-setting="warnings"><option value="On">ON</option><option value="Off">OFF</option></select></label>
+        </article>
+        <article class="settings-card"><span class="section-label">FLIGHT MODEL</span>
+          <label>ASSISTANCE<select data-setting="assistance"><option>Standard</option><option>Assisted</option><option>Realistic</option></select></label>
+          <label>FLIGHT DIFFICULTY<select data-setting="difficulty"><option>Standard</option><option>Relaxed</option><option>Realistic</option></select></label>
+          <label>CAMERA FIELD OF VIEW <input type="range" min="60" max="110" value="82" data-setting="fov"><span class="range-value">82°</span></label>
+        </article>
+      </div>
+      <p class="save-note settings-note" id="settingsNote">SETTINGS APPLY IMMEDIATELY AND SAVE LOCALLY</p>
+    </section>
+
+    <section class="screen panel-screen" id="controlsScreen">
+      <div class="screen-heading">
+        <div><p class="eyebrow"><span class="rule"></span> FLIGHT REFERENCE</p><h2>Controls & <em>systems</em></h2></div>
+        <button class="button button-quiet back-button" data-screen="menu">← MAIN MENU</button>
+      </div>
+      <div class="controls-layout">
+        <div class="control-card"><span class="section-label">PRIMARY FLIGHT CONTROLS</span>
+          <div class="key-row"><kbd>W</kbd><kbd>S</kbd><span>PITCH · NOSE UP / DOWN</span></div>
+          <div class="key-row"><kbd>A</kbd><kbd>D</kbd><span>ROLL · BANK LEFT / RIGHT</span></div>
+          <div class="key-row"><kbd>Q</kbd><kbd>E</kbd><span>RUDDER · YAW LEFT / RIGHT</span></div>
+          <div class="key-row"><kbd>SHIFT</kbd><kbd>CTRL</kbd><span>THROTTLE · INCREASE / DECREASE</span></div>
+          <div class="key-row"><kbd>F</kbd><span>AFTERBURNER · HOLD TO ENGAGE</span></div>
+          <div class="key-row"><kbd>G</kbd><span>LANDING GEAR · TOGGLE</span></div>
+          <div class="key-row"><kbd>H</kbd><span>CANOPY · OPEN / CLOSE ON GROUND</span></div>
+          <div class="key-row"><kbd>B</kbd><span>AIRBRAKE · TOGGLE</span></div>
+        </div>
+        <div class="control-card"><span class="section-label">CAMERA & MISSION SYSTEMS</span>
+          <div class="key-row"><kbd>C</kbd><span>SWITCH COCKPIT / EXTERNAL VIEW</span></div>
+          <div class="key-row"><kbd>V</kbd><span>WING CAMERA · SHOULDER MOUNT VIEW</span></div>
+          <div class="key-row"><kbd>N</kbd><span>NOSE CAMERA · CLOSE FORWARD VIEW</span></div>
+          <div class="key-row"><kbd>SPACE</kbd><span>ACQUIRE TRAINING CONTACT / MARK WAYPOINT</span></div>
+          <div class="key-row"><kbd>R</kbd><span>FLAPS · TAKEOFF / LANDING</span></div>
+          <div class="key-row"><kbd>ESC</kbd><span>PAUSE / RETURN TO MENU</span></div>
+          <div class="section-label controls-tip">TAKEOFF: GEAR DOWN · THROTTLE UP · REACH 150 KT · PITCH GENTLY UP.</div>
+          <div class="section-label controls-tip">LANDING: LOWER GEAR, EXTEND FLAPS, SLOW BELOW 180 KT, TOUCH DOWN ON THE RUNWAY.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen briefing-screen" id="briefingScreen">
+      <div class="briefing-card">
+        <p class="eyebrow"><span class="rule"></span> MISSION BRIEFING · TRAINING SECTOR 04</p>
+        <h2 id="briefTitle">DESERT PATROL</h2>
+        <p id="briefDescription"></p>
+        <div class="briefing-data"><div><span>AREA</span><b>ARABIAN PENINSULA</b></div><div><span>WIND</span><b>08 KT · 270°</b></div><div><span>AIRCRAFT</span><b id="briefAircraft"></b></div></div>
+        <div class="briefing-actions"><button class="button button-quiet" data-screen="missions">← CHANGE MISSION</button><button class="button button-primary" id="startMission">START SORTIE <b>↗</b></button></div>
+      </div>
+    </section>
+
+    <section class="screen flight-screen" id="flightScreen">
+      <div class="flight-top"><span class="flight-tag"><span class="live-dot"></span> <b id="flightMissionName">FREE FLIGHT</b> <span>· FALCON 01</span></span><span class="flight-time" id="flightTime">00:00:00Z</span><button class="flight-exit" id="exitFlight">ESC &nbsp; END SORTIE</button></div>
+      <div class="flight-objective"><span>MISSION OBJECTIVE</span><b id="objectiveText">EXPLORE THE TRAINING SECTOR</b><div class="objective-progress"><i id="objectiveProgress"></i></div></div>
+      <div class="contact-readout" id="contactReadout" aria-live="polite"></div>
+      <div class="flight-warning" id="warningText" aria-live="assertive"></div>
+      <div class="flight-hud" id="flightHud">
+        <div class="hud-left"><div class="hud-readout"><span>AIRSPEED</span><b><span id="speedReadout">0</span><small>KT</small></b></div><div class="hud-readout"><span>ALTITUDE</span><b><span id="altReadout">0</span><small>FT</small></b></div><div class="hud-readout"><span>VERTICAL SPEED</span><b><span id="vsReadout">0</span><small>FPM</small></b></div><div class="hud-readout"><span>HEADING</span><b><span id="headingReadout">000</span><small>°</small></b></div><div class="hud-readout"><span>G LOAD</span><b><span id="gReadout">1.0</span><small>G</small></b></div></div>
+        <div class="hud-right"><div class="hud-readout"><span>THROTTLE</span><b><span id="throttleReadout">0</span><small>%</small></b><div class="throttle-track"><i id="throttleBar"></i></div></div><div class="hud-readout"><span>FUEL</span><b><span id="fuelReadout">100</span><small>%</small></b></div><div class="hud-readout"><span>ENGINE</span><b id="engineReadout">OFF</b></div><div class="hud-readout"><span>EGT</span><b><span id="engineTempReadout">20</span><small>°C</small></b></div><div class="hud-readout"><span>GEAR / FLAPS</span><b id="gearReadout">DOWN · 0°</b></div></div>
+      </div>
+      <div class="flight-controls">
+        <button class="flight-control" data-flight="engine"><span>⏻</span>ENGINE <small id="engineButtonLabel">START</small></button>
+        <button class="flight-control" data-flight="gear"><span>⇵</span>GEAR <small id="gearButtonLabel">DOWN</small></button>
+        <button class="flight-control" data-flight="flaps"><span>⌁</span>FLAPS <small id="flapButtonLabel">RETRACTED</small></button>
+        <button class="flight-control" data-flight="airbrake"><span>⊣</span>AIRBRAKE <small id="airbrakeButtonLabel">RETRACTED</small></button>
+        <button class="flight-control" data-flight="camera"><span>◉</span>CAMERA <small id="cameraButtonLabel">COCKPIT</small></button>
+        <button class="flight-control" data-flight="canopy"><span>⌃</span>CANOPY <small id="canopyButtonLabel">CLOSED</small></button>
+        <button class="flight-control" data-flight="lights"><span>✧</span>LIGHTS <small id="lightsButtonLabel">ON</small></button>
+        <button class="flight-control" data-flight="pause"><span>Ⅱ</span>PAUSE <small>ESC</small></button>
+      </div>
+      <div class="flight-hint" id="flightHint">W / S PITCH &nbsp;·&nbsp; A / D ROLL &nbsp;·&nbsp; SHIFT / CTRL THROTTLE &nbsp;·&nbsp; C CAMERA</div>
+      <div class="touch-flight-controls" aria-label="Touch flight controls">
+        <div class="touch-stick" aria-label="Pitch and roll">
+          <button type="button" class="touch-direction touch-up" data-touch-axis="pitch" data-touch-value="1" aria-label="Pitch up">▲</button>
+          <button type="button" class="touch-direction touch-left" data-touch-axis="roll" data-touch-value="-1" aria-label="Roll left">◀</button>
+          <button type="button" class="touch-direction touch-right" data-touch-axis="roll" data-touch-value="1" aria-label="Roll right">▶</button>
+          <button type="button" class="touch-direction touch-down" data-touch-axis="pitch" data-touch-value="-1" aria-label="Pitch down">▼</button>
+        </div>
+        <div class="touch-throttle">
+          <label for="touchThrottle">THROTTLE <output id="touchThrottleValue">0%</output></label>
+          <input id="touchThrottle" type="range" min="0" max="100" value="0" aria-label="Throttle">
+          <button type="button" class="touch-afterburner" id="touchAfterburner">AFTERBURNER</button>
+        </div>
+      </div>
+      <div class="pause-overlay" id="pauseOverlay"><div class="briefing-card"><p class="eyebrow"><span class="rule"></span> SORTIE PAUSED</p><h2>Take a <em>breath.</em></h2><p>Your aircraft systems are safe. Resume when you are ready.</p><div class="briefing-actions"><button class="button button-quiet" id="pauseExit">END SORTIE</button><button class="button button-primary" id="resumeFlight">RESUME FLIGHT <b>↗</b></button></div></div></div>
+      <div class="result-overlay" id="resultOverlay"><div class="briefing-card"><p class="eyebrow"><span class="rule"></span> SORTIE REPORT</p><h2 id="resultTitle">MISSION COMPLETE</h2><p id="resultDescription"></p><div class="briefing-data"><div><span>FLIGHT TIME</span><b id="resultTime">00:00</b></div><div><span>FLIGHT SCORE</span><b id="resultScore">0</b></div><div><span>MISSION STATUS</span><b id="resultStatus">COMPLETE</b></div></div><div class="briefing-actions"><button class="button button-quiet" id="resultHangar">AIRCRAFT HANGAR</button><button class="button button-primary" id="resultMenu">RETURN TO BASE <b>↗</b></button></div></div></div>
+    </section>
+
+    <footer class="global-footer"><span>SKY FALCONS <span class="footer-divider">/</span> PRE-RELEASE FLIGHT BUILD</span><span>TRAINING ENVIRONMENT · NO REAL-WORLD WEAPON SYSTEMS</span></footer>
+  </main>
+  <script src="scene3d.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
